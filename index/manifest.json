@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "model": "gemini-embedding-001",
+  "dim": 768,
+  "normalized": true,
+  "document_task_type": "RETRIEVAL_DOCUMENT",
+  "n_chunks": 987,
+  "built_at": "2026-11-13T10:26:03+00:00",
+  "corpus_sha": "ef5caed6b6a4"
+}
