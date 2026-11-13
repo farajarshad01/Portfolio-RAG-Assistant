@@ -1,0 +1,8 @@
+# Everything the assistant is allowed to know, in one place.
+github_user: farajarshad01
+repos:
+  - {repo: Trace,                          project: Trace,          branch: main, writeup: trace.md}
+  - {repo: AQI-Predictor,                  project: AQI Predictor,  branch: main, writeup: aqi-predictor.md}
+  - {repo: Promptify,                      project: Promptify,      branch: main, writeup: promptify.md}
+  - {repo: Origin-IV-Clothing-Store,       project: Origin IV,      branch: main, writeup: origin-iv.md}
+  - {repo: Portfolio-Social-Media-Manager, project: Portfolio site, branch: main, writeup: portfolio-site.md}

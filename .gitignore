@@ -1,0 +1,12 @@
+.env
+repos/
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+node_modules/
+.pytest_cache/
+# generated locally; the deployable index in index/ IS committed
+data/*
+!data/.gitkeep
