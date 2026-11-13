@@ -1,0 +1,302 @@
+# Consolidated skills profile
+# Levels: learning | working | strong | none
+# "working" indicates practical project use, not mastery.
+# Entries marked learning for the Portfolio RAG Assistant are in progress; they move to working once the project is complete.
+
+skills:
+  # Backend development
+  - skill: Python
+    level: working
+    projects: [Trace, Promptify, AQI Predictor, 10Pearls Internship]
+    evidence: Built FastAPI backends, scraping workflows, data-processing pipelines, and machine-learning training and inference workflows.
+
+  - skill: FastAPI
+    level: working
+    projects: [Trace, Promptify]
+    evidence: Developed REST backends, application endpoints, authentication workflows, database operations, and Gemini integrations.
+
+  - skill: REST API Development
+    level: working
+    projects: [Trace, Promptify]
+    evidence: Implemented API endpoints connecting frontend applications with AI services, databases, and external platforms.
+
+  - skill: SQL
+    level: working
+    projects: [Trace, Promptify, Origin IV]
+    evidence: Worked with relational data, database queries, persistence, and application data models.
+
+  - skill: SQLAlchemy
+    level: working
+    projects: [Trace]
+    evidence: Integrated relational database operations using SQLAlchemy.
+
+  - skill: Authentication
+    level: working
+    projects: [Promptify, Trace, Origin IV]
+    evidence: Implemented JWT authentication, Supabase Auth, password hashing, and encrypted session handling.
+
+  - skill: Web Scraping
+    level: working
+    projects: [Trace]
+    evidence: Built career-page scraping workflows using Requests and BeautifulSoup, including ATS-specific extraction and generic fallbacks.
+
+  # AI and machine learning
+  - skill: Machine Learning
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Developed supervised learning workflows involving data preparation, model training, evaluation, and prediction.
+
+  - skill: Pandas
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Used for data cleaning, transformation, exploratory data analysis, and feature preparation.
+
+  - skill: NumPy
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Used for numerical operations and data processing in machine-learning workflows.
+
+  - skill: Scikit-learn
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Applied supervised learning techniques, preprocessing, and model-evaluation utilities.
+
+  - skill: CatBoost
+    level: working
+    projects: [AQI Predictor]
+    evidence: Trained separate regression models for 24-, 48-, and 72-hour AQI forecasting.
+
+  - skill: Feature Engineering
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Created lag features, rolling averages, temporal variables, and environmental features for predictive models.
+
+  - skill: SHAP
+    level: working
+    projects: [AQI Predictor]
+    evidence: Integrated SHAP explanations to identify influential features behind individual AQI forecasts.
+
+  - skill: Time-Series Forecasting
+    level: working
+    projects: [AQI Predictor]
+    evidence: Developed multi-horizon forecasting models with chronological training and testing splits.
+
+  - skill: Generative AI Integration
+    level: working
+    projects: [Promptify, Trace]
+    evidence: Integrated Google Gemini for store blueprint generation, resume analysis, and structured job-description extraction.
+
+  - skill: Hopsworks
+    level: working
+    projects: [AQI Predictor]
+    evidence: Integrated Feature Store and Model Registry workflows for feature management and model versioning.
+
+  - skill: Streamlit
+    level: working
+    projects: [AQI Predictor]
+    evidence: Developed an interactive AQI forecasting dashboard with charts, model explanations, and forecast visualizations.
+
+  - skill: Model Evaluation
+    level: working
+    projects: [AQI Predictor, 10Pearls Internship]
+    evidence: Worked with MAE, RMSE, R-squared, and supervised model-evaluation workflows.
+
+  - skill: XGBoost
+    level: working
+    projects: [AQI Predictor]
+    evidence: Trained and tuned XGBoost regressors as a comparison model against Random Forest and CatBoost for AQI forecasting.
+
+  - skill: Random Forest
+    level: working
+    projects: [AQI Predictor]
+    evidence: Used a Random Forest regressor as the baseline in the AQI model comparison.
+
+  - skill: Hyperparameter Tuning
+    level: working
+    projects: [AQI Predictor]
+    evidence: Compared iterations, learning rate and depth configurations for CatBoost (seven candidates) and XGBoost (six candidates) on a chronological split.
+
+  # Planned for the Portfolio RAG Assistant (in progress)
+  - skill: Retrieval-Augmented Generation (RAG)
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Building a RAG assistant over a resume, project write-ups and source code, with cited answers and refusal when evidence is missing.
+
+  - skill: Embeddings and Semantic Search
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Using Gemini embeddings and vector similarity search to retrieve relevant passages and code.
+
+  - skill: Hybrid Retrieval (BM25 plus dense search)
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Combining keyword and semantic search with rank fusion, especially for code identifiers.
+
+  - skill: Code-Aware Chunking and Code Search
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Splitting source files by function and class so answers can cite files and line ranges.
+
+  - skill: LLM Output Validation
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Adding citation checks, support checks, schema validation and low-confidence refusal to generated answers.
+
+  - skill: Prompt Injection Defense
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Designing guards and adversarial tests for a public-facing LLM endpoint.
+
+  - skill: RAG Evaluation
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Building a test set and measuring retrieval hit rate, citation validity and supported-claim rate, with ablations.
+
+  - skill: Serverless Python Functions (Vercel)
+    level: learning
+    projects: [Portfolio RAG Assistant (in progress)]
+    evidence: Deploying a FastAPI backend as Vercel functions alongside a React frontend.
+
+  - skill: API Rate Limiting and Quota Management
+    level: working
+    projects: [Trace]
+    evidence: Implemented Gemini request pacing, per-run budgets, retries, a fallback model and a circuit breaker to handle 429 and 503 errors.
+
+  # Frontend development
+  - skill: JavaScript
+    level: working
+    projects: [Trace, Promptify, Origin IV, Portfolio Social Media Manager]
+    evidence: Developed frontend functionality, interactive components, application workflows, and user interfaces.
+
+  - skill: React
+    level: working
+    projects: [Trace, Promptify, Portfolio Social Media Manager]
+    evidence: Built component-based interfaces, dashboards, galleries, forms, and interactive application workflows.
+
+  - skill: Next.js
+    level: working
+    projects: [Origin IV]
+    evidence: Developed a full-stack e-commerce application using Next.js App Router and React.
+
+  - skill: HTML and CSS
+    level: working
+    projects: [Promptify, Trace, Origin IV, Portfolio Social Media Manager]
+    evidence: Built responsive layouts, dashboards, storefronts, and interactive portfolio interfaces.
+
+  - skill: Tailwind CSS
+    level: working
+    projects: [Portfolio Social Media Manager]
+    evidence: Implemented responsive styling and reusable visual components using Tailwind CSS v4.
+
+  - skill: Framer Motion
+    level: working
+    projects: [Portfolio Social Media Manager]
+    evidence: Implemented scroll reveals, transitions, and interactive animation effects.
+
+  # Databases, APIs, and integrations
+  - skill: PostgreSQL
+    level: working
+    projects: [Promptify, Trace]
+    evidence: Implemented persistent relational storage using Supabase PostgreSQL.
+
+  - skill: Supabase
+    level: working
+    projects: [Promptify, Trace]
+    evidence: Integrated PostgreSQL, authentication, and storage capabilities into application backends.
+
+  - skill: SQLite
+    level: working
+    projects: [Origin IV, Trace]
+    evidence: Used SQLite for application persistence and isolated backend testing.
+
+  - skill: Google Gemini API
+    level: working
+    projects: [Promptify, Trace]
+    evidence: Integrated Gemini models for generative store planning and structured resume and job analysis.
+
+  - skill: Shopify GraphQL API
+    level: working
+    projects: [Promptify]
+    evidence: Integrated Shopify GraphQL operations to translate generated store blueprints into deployable store resources.
+
+  - skill: Open-Meteo API
+    level: working
+    projects: [AQI Predictor]
+    evidence: Retrieved historical and recent weather and air-quality observations for forecasting.
+
+  - skill: API Integration
+    level: working
+    projects: [Promptify, Trace, AQI Predictor]
+    evidence: Connected external services with backend applications, data pipelines, and frontend interfaces.
+
+  # Automation, testing, and deployment
+  - skill: Git and GitHub
+    level: working
+    projects: [Promptify, Trace, AQI Predictor, Origin IV, Portfolio Social Media Manager]
+    evidence: Maintained project repositories and source-code workflows.
+
+  - skill: GitHub Actions
+    level: working
+    projects: [Trace, AQI Predictor]
+    evidence: Implemented scheduled workflows for career-page monitoring and automated ML data and training pipelines.
+
+  - skill: CI/CD Automation
+    level: working
+    projects: [Trace, AQI Predictor, 10Pearls Internship]
+    evidence: Built GitHub Actions workflows for scheduled job monitoring (Trace) and automated ML backfill, feature, training and registration pipelines (AQI Predictor); set up reproducible Git and CI/CD workflows during the 10 Pearls internship.
+
+  - skill: Pytest
+    level: working
+    projects: [Trace]
+    evidence: Implemented backend tests using mocked AI integrations and an isolated SQLite test database.
+
+  - skill: Vercel
+    level: working
+    projects: [Origin IV, Portfolio Social Media Manager]
+    evidence: Deployed frontend and Next.js applications.
+
+  - skill: Streamlit Community Cloud
+    level: working
+    projects: [AQI Predictor]
+    evidence: Published the AQI forecasting dashboard as an accessible web application.
+
+  # Honest gaps: not yet demonstrated in the reviewed projects
+  - skill: Docker
+    level: none
+    projects: []
+    evidence: No verified hands-on containerization or Docker-based deployment.
+
+  - skill: Kubernetes
+    level: none
+    projects: []
+    evidence: No hands-on cluster management or container orchestration experience.
+
+  - skill: AWS
+    level: none
+    projects: []
+    evidence: No verified AWS infrastructure or cloud-service implementation.
+
+  - skill: Apache Spark
+    level: none
+    projects: []
+    evidence: No distributed data-processing implementation.
+
+  - skill: Apache Airflow
+    level: none
+    projects: []
+    evidence: No DAG-based workflow-orchestration experience.
+
+  - skill: PyTorch
+    level: none
+    projects: []
+    evidence: No verified model development using PyTorch.
+
+  - skill: TensorFlow
+    level: none
+    projects: []
+    evidence: No verified model development using TensorFlow.
+
+  - skill: Redis
+    level: none
+    projects: []
+    evidence: No verified caching, queue, or in-memory data-store implementation.
