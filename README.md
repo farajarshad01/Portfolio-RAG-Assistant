@@ -14,7 +14,7 @@ evidence is missing.
 | 1.2 | Knowledge pack (`knowledge/`) | done |
 | 1.3 | Ingestion: file rules, redaction, chunking | done |
 | 1.4 | Embedding build and index file | done (987 chunks, index committed) |
-| 1.5 | Retrieval (cosine search, then BM25 hybrid) | |
+| 1.5 | Retrieval (dense + keyword search, merged) | code done; needs your first search run |
 | 1.6 | FastAPI `/chat` with citations and refusal | |
 | 1.7 | First 30 evaluation questions and runner | |
 
@@ -25,15 +25,16 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 pip install -r requirements-dev.txt
 python -m ingest.fetch_repos          # clones the public repos into ./repos
 python -m ingest.build_corpus         # writes data/chunks.jsonl and prints a report
-python -m pytest                      # 33 tests (use `python -m`: works even when `pytest` is not on PATH)
+python -m pytest                      # 47 tests (use `python -m`: works even when `pytest` is not on PATH)
 
 cp .env.example .env                  # then put your GEMINI_API_KEY in .env
 python -m ingest.embed --dry-run      # plan only: counts, tokens, minutes. No API calls
 python -m ingest.embed --limit 5      # cheap key test (exit code 3 is expected: index not complete)
 python -m ingest.embed                # full run; writes index/ (commit it)
-```
 
-Full explanation of every piece, the decisions behind it, and your checklist: `docs/PROJECT_GUIDE.md`.
+python -m app.search "How does Trace avoid Gemini rate limit errors?" --mode all   # dense vs keyword vs hybrid
+python -m eval.run_retrieval_probe    # 15-question retrieval check (hit rate and MRR per search type)
+```
 
 ## How ingestion works
 
