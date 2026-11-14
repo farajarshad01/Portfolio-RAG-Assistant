@@ -15,7 +15,8 @@ evidence is missing.
 | 1.3 | Ingestion: file rules, redaction, chunking | done |
 | 1.4 | Embedding build and index file | done (987 chunks, index committed) |
 | 1.5 | Retrieval (dense + keyword search, merged) | done (hybrid: 100% hit@5 on a 15-question probe) |
-| 1.6 | FastAPI `/chat` with citations and refusal | |
+| 1.6a | Answer pipeline: cited answers, validation, refusal, guards | done (needs your first real run) |
+| 1.6b | FastAPI `/chat` endpoint | next |
 | 1.7 | First 30 evaluation questions and runner | |
 
 ## Results so far
@@ -32,6 +33,15 @@ Only 15 questions, so treat these as a baseline, not a verdict. Details and the 
 [eval/results/retrieval_probe_baseline.md](eval/results/retrieval_probe_baseline.md). A larger evaluation set
 (including unanswerable and adversarial questions) comes with step 1.7.
 
+## How an answer is produced
+
+question, then cleaned, then (cache, rate limit, daily budget), then a confidence gate for plainly off-topic
+questions, then hybrid retrieval of the top 6 chunks, then the language model (sources passed as data), then
+validation in code before anything is shown. The reply must be valid JSON, cite only sources it was given, and
+contain no number, email or link that is missing from the cited sources. One corrected retry is allowed; after
+that the visitor gets an honest refusal. The threshold choice is recorded in
+[eval/results/calibration_decision.md](eval/results/calibration_decision.md).
+
 ## Quick start
 
 ```bash
@@ -39,7 +49,7 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 pip install -r requirements-dev.txt
 python -m ingest.fetch_repos          # clones the public repos into ./repos
 python -m ingest.build_corpus         # writes data/chunks.jsonl and prints a report
-python -m pytest                      # 61 tests (use `python -m`: works even when `pytest` is not on PATH)
+python -m pytest                      # 90 tests (use `python -m`: works even when `pytest` is not on PATH)
 
 cp .env.example .env                  # then put your GEMINI_API_KEY in .env
 python -m ingest.embed --dry-run      # plan only: counts, tokens, minutes. No API calls
@@ -49,6 +59,7 @@ python -m ingest.embed                # full run; writes index/ (commit it)
 python -m app.search "How does Trace avoid Gemini rate limit errors?" --mode all   # dense vs keyword vs hybrid
 python -m eval.run_retrieval_probe    # 15-question retrieval check (hit rate and MRR per search type)
 python -m eval.run_calibration        # signal spread for answerable vs unanswerable questions (sets the refusal threshold)
+python -m app.ask "How does Trace avoid Gemini rate limit errors?" --verbose   # full pipeline, uses your Gemini key
 ```
 
 ## How ingestion works
