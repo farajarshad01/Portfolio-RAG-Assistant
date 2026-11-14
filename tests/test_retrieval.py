@@ -6,6 +6,7 @@ import numpy as np
 from app.embeddings import HashEmbedder
 from app.index import Index
 from app.retrieval import BM25, Retriever, rrf, tokenize
+from eval.run_calibration import best_threshold
 from eval.run_retrieval_probe import evaluate, first_hit_rank
 
 DIM = 128
@@ -115,6 +116,38 @@ class ProbeTests(unittest.TestCase):
             qs = json.load(fh)
         self.assertGreaterEqual(len(qs), 15)
         self.assertTrue(all(q["q"] and q["expect"] for q in qs))
+
+
+class SignalTests(unittest.TestCase):
+    def test_covered_question_has_full_keyword_coverage_and_the_owner_name_is_ignored(self):
+        r = make_retriever()
+        s = r.signals("circuit breaker gemini")
+        self.assertEqual(s["kw_coverage"], 1.0)
+        self.assertGreater(s["kw_top"], 0)
+        self.assertEqual(r.signals("faraj circuit breaker gemini")["kw_coverage"], 1.0)
+
+    def test_unrelated_question_has_no_keyword_coverage(self):
+        s = make_retriever().signals("zzzzqqq vvvvwww")
+        self.assertEqual((s["kw_top"], s["kw_coverage"]), (0.0, 0.0))
+
+    def test_partial_coverage_is_a_fraction(self):
+        s = make_retriever().signals("circuit breaker unicorn rainbow")
+        self.assertAlmostEqual(s["kw_coverage"], 0.5)
+
+    def test_dense_top_is_a_cosine_in_range(self):
+        self.assertLessEqual(make_retriever().signals("anything at all")["dense_top"], 1.0 + 1e-6)
+
+
+class ThresholdTests(unittest.TestCase):
+    def test_perfectly_separable_groups_get_a_clean_cut_between_them(self):
+        b = best_threshold([0.7, 0.8, 0.9], [0.2, 0.3, 0.4])
+        self.assertTrue(0.4 < b["threshold"] < 0.7)
+        self.assertEqual((b["kept"], b["refused"]), (1.0, 1.0))
+
+    def test_overlapping_groups_report_the_trade_off(self):
+        b = best_threshold([0.5, 0.7, 0.9], [0.3, 0.6])
+        self.assertAlmostEqual(b["balanced"], 0.5 * (1.0 + 0.5) if b["kept"] == 1.0 else b["balanced"])
+        self.assertGreaterEqual(b["balanced"], 0.75)
 
 
 if __name__ == "__main__":

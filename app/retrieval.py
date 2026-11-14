@@ -24,6 +24,7 @@ STOPWORDS = {
     "did", "what", "which", "where", "who", "with", "from", "by", "it", "its", "this", "that", "be", "as",
     "at", "can", "you", "he", "his", "her", "has", "have", "any", "about",
 }
+_OWNER_WORDS = {"faraj", "arshad"}
 _RUN = re.compile(r"[A-Za-z0-9_]+")
 _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
@@ -96,7 +97,9 @@ class Hit:
 class Retriever:
     def __init__(self, index: Index, embedder: Embedder, pool: int = 30, rrf_k: int = 60):
         self.index, self.embedder, self.pool, self.rrf_k = index, embedder, pool, rrf_k
-        self.bm25 = BM25([tokenize(bm25_text(c)) for c in index.chunks])
+        doc_tokens = [tokenize(bm25_text(c)) for c in index.chunks]
+        self.bm25 = BM25(doc_tokens)
+        self._doc_tokens = [set(d) for d in doc_tokens]
         self._types = np.array([c["source_type"] for c in index.chunks])
         self._projects = np.array([c.get("project") or "" for c in index.chunks])
         self._qcache: dict[str, np.ndarray] = {}
@@ -105,6 +108,20 @@ class Retriever:
         if query not in self._qcache:
             self._qcache[query] = self.embedder.embed_queries([query])[0]
         return self._qcache[query]
+
+    def signals(self, query: str) -> dict:
+        """How well does the corpus cover this question? Three numbers, used to decide when to refuse:
+        dense_top    cosine similarity of the single best-matching chunk (meaning match)
+        kw_top       best keyword (BM25) score
+        kw_coverage  share of the question's content words found in the best keyword-matching chunk
+                     (the owner's name is ignored: every chunk is about him)"""
+        dense_top = float(np.max(self.index.vectors @ self._query_vector(query)))
+        words = {w for w in tokenize(query) if w not in _OWNER_WORDS}
+        scores = self.bm25.scores(sorted(words))
+        best = int(np.argmax(scores)) if len(scores) else 0
+        kw_top = float(scores[best]) if len(scores) else 0.0
+        coverage = len(words & self._doc_tokens[best]) / len(words) if words and kw_top > 0 else 0.0
+        return {"dense_top": dense_top, "kw_top": kw_top, "kw_coverage": coverage}
 
     def _mask(self, source_types, projects) -> np.ndarray:
         mask = np.ones(len(self.index.chunks), dtype=bool)
