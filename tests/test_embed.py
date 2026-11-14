@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.embeddings import HashEmbedder, is_retryable, normalize
+from app.embeddings import CachedEmbedder, HashEmbedder, is_quota_exhausted, is_retryable, normalize, quota_help
 from app.index import IndexMismatch, dense_search, load_index
 from ingest.embed import Pacer, run
 
@@ -196,6 +196,105 @@ class IndexTests(Base):
         top = dense_search(idx, q, k=3)
         self.assertEqual(top[0][1]["id"], "id7")
         self.assertEqual(dense_search(idx, q, k=3, source_types={"code"}), [])
+
+
+# The shape of the real error a free-tier user got after using up the daily embedding allowance.
+DAILY_QUOTA = ("429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota. "
+               "Embed content requests per day limit exceeded on Free Tier. Please retry in 11h58m22.94s.', "
+               "'details': [{'violations': [{'quotaId': 'EmbedContentRequestsPerDayPerUserPerProjectPerModel-FreeTier'}]}, "
+               "{'retryDelay': '43102s'}]}}")
+PER_MINUTE = "429 RESOURCE_EXHAUSTED. {'error': {'message': 'Too many requests', 'details': [{'retryDelay': '12s'}]}}"
+
+
+class QuotaErr(Exception):
+    code = 429
+
+
+class QuotaAfterFirst(Counting):
+    def embed_documents(self, texts):
+        if self.calls >= 1:
+            self.calls += 1
+            raise QuotaErr(DAILY_QUOTA)
+        return super().embed_documents(texts)
+
+
+class CountingQueries(HashEmbedder):
+    def __init__(self, model="fake-hash"):
+        super().__init__(DIM)
+        self.model, self.query_calls, self.query_texts = model, 0, 0
+
+    def embed_queries(self, texts):
+        self.query_calls += 1
+        self.query_texts += len(texts)
+        return self.embed_documents(texts)
+
+
+class QuotaTests(Base):
+    def test_daily_quota_is_recognised_but_per_minute_limits_and_server_errors_are_not(self):
+        self.assertTrue(is_quota_exhausted(QuotaErr(DAILY_QUOTA)))
+        self.assertFalse(is_quota_exhausted(QuotaErr(PER_MINUTE)))
+        self.assertFalse(is_quota_exhausted(ApiErr(503, "UNAVAILABLE")))
+        self.assertFalse(is_quota_exhausted(ValueError("something else")))
+
+    def test_quota_help_reports_hours_and_the_options(self):
+        text = quota_help(QuotaErr(DAILY_QUOTA))
+        self.assertIn("12 hours", text)
+        self.assertIn("billing", text)
+        self.assertIn("query_cache", text)
+
+    def test_build_stops_at_once_on_daily_quota_and_keeps_progress(self):
+        bad = QuotaAfterFirst()
+        self.assertEqual(self.go(bad, max_retries=5), 2)
+        self.assertEqual(bad.calls, 2)               # no retries, no breaker loop
+        self.assertEqual(self.sleeps, [])
+        good = Counting()
+        self.assertEqual(self.go(good), 0)           # next day: only the missing chunks are embedded
+        self.assertEqual(good.texts_seen, 7)
+
+
+class CachedEmbedderTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = str(Path(self.tmp.name) / "q.json")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_repeated_questions_are_never_sent_twice_even_across_runs(self):
+        inner = CountingQueries()
+        c = CachedEmbedder(inner, self.path)
+        a = c.embed_queries(["how does trace limit requests", "which skills is he learning"])
+        c.embed_queries(["how does trace limit requests"])
+        self.assertEqual(inner.query_texts, 2)
+        inner2 = CountingQueries()
+        again = CachedEmbedder(inner2, self.path).embed_queries(["how does trace limit requests"])
+        self.assertEqual(inner2.query_calls, 0)
+        self.assertTrue(np.allclose(again[0], a[0], atol=1e-6))
+
+    def test_only_the_missing_questions_are_embedded(self):
+        inner = CountingQueries()
+        c = CachedEmbedder(inner, self.path)
+        c.embed_queries(["one question"])
+        c.embed_queries(["one question", "another question", "another question"])
+        self.assertEqual(inner.query_texts, 2)       # one question + a single copy of the new one
+
+    def test_cache_is_specific_to_the_model(self):
+        CachedEmbedder(CountingQueries("model-a"), self.path).embed_queries(["same words"])
+        other = CountingQueries("model-b")
+        CachedEmbedder(other, self.path).embed_queries(["same words"])
+        self.assertEqual(other.query_calls, 1)
+
+    def test_documents_pass_straight_through(self):
+        inner = CountingQueries()
+        out = CachedEmbedder(inner, self.path).embed_documents(["a doc"])
+        self.assertEqual(out.shape, (1, DIM))
+        self.assertFalse(Path(self.path).exists())
+
+    def test_a_broken_cache_file_is_ignored(self):
+        Path(self.path).write_text("{not json", encoding="utf-8")
+        inner = CountingQueries()
+        CachedEmbedder(inner, self.path).embed_queries(["q"])
+        self.assertEqual(inner.query_calls, 1)
 
 
 if __name__ == "__main__":

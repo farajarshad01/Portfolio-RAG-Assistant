@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 
 from app.config import load_settings
-from app.embeddings import DOC_TASK, Embedder, GeminiEmbedder, HashEmbedder, is_retryable
+from app.embeddings import (DOC_TASK, Embedder, GeminiEmbedder, HashEmbedder, is_quota_exhausted, is_retryable,
+                            quota_help)
 from app.index import save_index
 
 KEEP_FIELDS = ("id", "text", "source_type", "project", "path", "start_line", "end_line",
@@ -82,7 +83,7 @@ def embed_with_retry(embedder: Embedder, texts: list[str], max_retries: int, sle
         try:
             return embedder.embed_documents(texts)
         except Exception as exc:  # noqa: BLE001 - the SDK raises its own error types
-            if not is_retryable(exc) or attempt == max_retries:
+            if is_quota_exhausted(exc) or not is_retryable(exc) or attempt == max_retries:
                 raise
             log(f"  temporary error ({type(exc).__name__}); waiting {delay:.0f}s, retry {attempt + 1}/{max_retries}")
             sleep(delay)
@@ -137,6 +138,11 @@ def run(chunks_path: str, index_dir: str, cache_path: str, embedder: Embedder, *
         try:
             vecs = embed_with_retry(embedder, texts, max_retries, sleep, log)
         except Exception as exc:  # noqa: BLE001
+            if is_quota_exhausted(exc):
+                log("Stopping: " + quota_help(exc) + "\nProgress is saved; re-run to resume.")
+                queue.extendleft(reversed(batch))
+                save_cache(cache_path, cache)
+                return 2
             if not is_retryable(exc):
                 if len(batch) > 1 and not probed:
                     probed = True                       # was it the batch size, or something else?

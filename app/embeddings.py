@@ -11,7 +11,10 @@ question close to the passages that answer it.
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -37,6 +40,37 @@ def is_retryable(exc: Exception) -> bool:
         return code in RETRYABLE_CODES
     text = str(exc).upper()
     return any(w in text for w in _RETRYABLE_WORDS)
+
+
+_RETRY_DELAY = re.compile(r"retryDelay['\"]?\s*:\s*['\"]?(\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def _retry_delay_seconds(exc: Exception) -> float | None:
+    m = _RETRY_DELAY.search(str(exc))
+    return float(m.group(1)) if m else None
+
+
+def is_quota_exhausted(exc: Exception) -> bool:
+    """A 429 that will not clear in seconds: the daily allowance is used up. Retrying is pointless."""
+    text = str(exc)
+    up = text.upper()
+    if "429" not in text and "RESOURCE_EXHAUSTED" not in up and getattr(exc, "code", None) != 429:
+        return False
+    if "PER DAY" in up or "PERDAY" in up:
+        return True
+    delay = _retry_delay_seconds(exc)
+    return delay is not None and delay >= 600
+
+
+def quota_help(exc: Exception) -> str:
+    delay = _retry_delay_seconds(exc)
+    wait = f" Google reports about {delay / 3600:.0f} hours until it resets." if delay else ""
+    return (
+        "The Gemini API daily allowance for embeddings is used up." + wait + " Nothing is wrong with the code.\n"
+        "Options: wait for the reset, or enable billing on the Google AI Studio project (embeddings cost about "
+        "$0.15 per million tokens, so a whole day of testing is a fraction of a cent).\n"
+        "Questions that were already embedded are cached in data/query_cache.json, so re-running them is free."
+    )
 
 
 class Embedder:
@@ -94,3 +128,40 @@ class HashEmbedder(Embedder):
         return normalize(np.stack([self._one(t) for t in texts]))
 
     embed_queries = embed_documents
+
+
+class CachedEmbedder(Embedder):
+    """Wraps another embedder and remembers query embeddings on disk, so re-running a search or a probe
+    never spends API quota twice on the same question. Document embeddings pass straight through."""
+
+    def __init__(self, inner: Embedder, path: str = "data/query_cache.json"):
+        self.inner, self.path = inner, Path(path)
+        self.model, self.dim = inner.model, inner.dim
+        self._cache: dict[str, list[float]] = {}
+        if self.path.exists():
+            try:
+                self._cache = json.loads(self.path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                self._cache = {}
+
+    def _key(self, text: str) -> str:
+        return hashlib.sha1(f"{self.model}|{self.dim}|{QUERY_TASK}|{text}".encode()).hexdigest()
+
+    def embed_documents(self, texts: list[str]) -> np.ndarray:
+        return self.inner.embed_documents(texts)
+
+    def embed_queries(self, texts: list[str]) -> np.ndarray:
+        keys = [self._key(t) for t in texts]
+        missing = {k: t for k, t in zip(keys, texts) if k not in self._cache}
+        if missing:
+            vecs = self.inner.embed_queries(list(missing.values()))
+            for k, v in zip(missing, vecs):
+                self._cache[k] = [float(x) for x in v]
+            self._save()
+        return np.array([self._cache[k] for k in keys], dtype=np.float32)
+
+    def _save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self._cache), encoding="utf-8")
+        os.replace(tmp, self.path)
