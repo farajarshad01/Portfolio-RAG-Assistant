@@ -10,7 +10,7 @@ import argparse
 import sys
 
 from app.config import load_settings
-from app.embeddings import GeminiEmbedder
+from app.embeddings import CachedEmbedder, GeminiEmbedder, is_quota_exhausted, quota_help
 from app.index import load_index
 from app.retrieval import Hit, Retriever
 
@@ -42,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--project", action="append", dest="projects", help="project filter, repeatable")
     ap.add_argument("--show-text", action="store_true")
     ap.add_argument("--index", default="index")
+    ap.add_argument("--cache", default="data/query_cache.json", help="where query embeddings are remembered")
+    ap.add_argument("--no-cache", action="store_true")
     a = ap.parse_args(argv)
 
     try:
@@ -50,11 +52,18 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # noqa: BLE001
         print(exc)
         return 1
-    retriever = Retriever(index, GeminiEmbedder(settings.gemini_api_key, settings.embed_model, settings.embed_dim))
+    embedder = GeminiEmbedder(settings.gemini_api_key, settings.embed_model, settings.embed_dim)
+    retriever = Retriever(index, embedder if a.no_cache else CachedEmbedder(embedder, a.cache))
     modes = ["dense", "bm25", "hybrid"] if a.mode == "all" else [a.mode]
     for mode in modes:
         print(f"\n=== {mode} ===")
-        hits = retriever.search(a.query, a.k, mode, set(a.types or []) or None, set(a.projects or []) or None)
+        try:
+            hits = retriever.search(a.query, a.k, mode, set(a.types or []) or None, set(a.projects or []) or None)
+        except Exception as exc:  # noqa: BLE001
+            if is_quota_exhausted(exc):
+                print(quota_help(exc))
+                return 2
+            raise
         if not hits:
             print("(no results)")
         for rank, h in enumerate(hits, 1):

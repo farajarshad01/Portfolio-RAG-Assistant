@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 from app.config import load_settings
-from app.embeddings import GeminiEmbedder
+from app.embeddings import CachedEmbedder, GeminiEmbedder, is_quota_exhausted, quota_help
 from app.index import load_index
 from app.retrieval import Retriever
 
@@ -57,6 +57,8 @@ def main() -> int:
     ap.add_argument("--questions", default="eval/retrieval_probe.json")
     ap.add_argument("--index", default="index")
     ap.add_argument("--k", type=int, default=5)
+    ap.add_argument("--cache", default="data/query_cache.json", help="where query embeddings are remembered")
+    ap.add_argument("--no-cache", action="store_true")
     a = ap.parse_args()
     try:
         settings = load_settings()
@@ -65,8 +67,16 @@ def main() -> int:
         print(exc)
         return 1
     questions = json.loads(Path(a.questions).read_text(encoding="utf-8"))
-    retriever = Retriever(index, GeminiEmbedder(settings.gemini_api_key, settings.embed_model, settings.embed_dim))
-    result = evaluate(retriever, questions, a.k, pause=0.5)
+    embedder = GeminiEmbedder(settings.gemini_api_key, settings.embed_model, settings.embed_dim)
+    retriever = Retriever(index, embedder if a.no_cache else CachedEmbedder(embedder, a.cache))
+    try:
+        result = evaluate(retriever, questions, a.k, pause=0.5)
+    except Exception as exc:  # noqa: BLE001
+        if is_quota_exhausted(exc):
+            print(quota_help(exc))
+            print("Questions embedded before the limit are saved, so the next run continues where this one stopped.")
+            return 2
+        raise
 
     show = lambda r: "-" if r is None else str(r)  # noqa: E731
     print(f"\nFirst correct source within top {a.k} (rank, or - if missing)\n")
