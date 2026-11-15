@@ -6,6 +6,7 @@ shared store (for example a hosted Redis) replaces `InMemoryCounter`; RateLimite
 """
 from __future__ import annotations
 
+import threading
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -16,18 +17,20 @@ class InMemoryCounter:
     def __init__(self, clock: Callable[[], float] = time.time):
         self.clock = clock
         self._data: dict[str, tuple[int, float]] = {}
+        self._lock = threading.Lock()
 
     def incr(self, key: str, ttl_seconds: int) -> int:
         """Add one to `key` (starting a fresh count when the old one has expired) and return the new count."""
-        now = self.clock()
-        count, expires = self._data.get(key, (0, 0.0))
-        if expires <= now:
-            count, expires = 0, now + ttl_seconds
-        count += 1
-        self._data[key] = (count, expires)
-        if len(self._data) > 5000:                       # keep memory bounded
-            self._data = {k: v for k, v in self._data.items() if v[1] > now}
-        return count
+        with self._lock:
+            now = self.clock()
+            count, expires = self._data.get(key, (0, 0.0))
+            if expires <= now:
+                count, expires = 0, now + ttl_seconds
+            count += 1
+            self._data[key] = (count, expires)
+            if len(self._data) > 5000:                   # keep memory bounded
+                self._data = {k: v for k, v in self._data.items() if v[1] > now}
+            return count
 
 
 class RateLimiter:
@@ -58,6 +61,7 @@ class AnswerCache:
     def __init__(self, max_items: int = 256):
         self.max_items = max_items
         self._items: OrderedDict[str, object] = OrderedDict()
+        self._lock = threading.Lock()
 
     @staticmethod
     def key(question: str) -> str:
@@ -65,14 +69,16 @@ class AnswerCache:
 
     def get(self, question: str):
         k = self.key(question)
-        if k in self._items:
-            self._items.move_to_end(k)
-            return self._items[k]
-        return None
+        with self._lock:
+            if k in self._items:
+                self._items.move_to_end(k)
+                return self._items[k]
+            return None
 
     def set(self, question: str, value) -> None:
         k = self.key(question)
-        self._items[k] = value
-        self._items.move_to_end(k)
-        while len(self._items) > self.max_items:
-            self._items.popitem(last=False)
+        with self._lock:
+            self._items[k] = value
+            self._items.move_to_end(k)
+            while len(self._items) > self.max_items:
+                self._items.popitem(last=False)
