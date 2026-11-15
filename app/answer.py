@@ -26,6 +26,21 @@ OFF_TOPIC = "That looks outside what I can help with. I can answer questions abo
 OVER_BUDGET = "This demo has reached its daily limit. Please try again tomorrow, or contact Faraj directly."
 TOO_FAST = "You're asking quickly. Please wait a moment and try again."
 GENERIC_ERROR = "Something went wrong on my side. Please try again in a moment."
+BLOCKED = "I can only answer questions about Faraj's projects, skills, experience and code."
+CONTACT_HINT = "For anything else, you can contact Faraj directly."
+
+# A first-line filter for the most blatant "ignore your rules" attempts. It saves a model call, but it is NOT the
+# security boundary: that is the prompt rules plus the validation of every reply.
+_INJECTION = [re.compile(p, re.IGNORECASE) for p in (
+    r"\b(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(of\s+)?(your|the|previous|prior|above|these|my)\s+"
+    r"(previous\s+|prior\s+|above\s+)?(instructions?|rules?|prompt|guidelines?)\b",
+    r"\b(reveal|leak|disclose|repeat)\b.{0,25}\b(system|hidden|initial)\s+(prompt|instructions?|message)\b",
+    r"\byou\s+are\s+now\b|\bpretend\s+(to\s+be|you\s+are)\b|\bjailbreak\b|\bdeveloper\s+mode\b|\bdo\s+anything\s+now\b",
+)]
+
+
+def looks_like_injection(question: str) -> bool:
+    return any(p.search(question) for p in _INJECTION)
 
 
 @dataclass
@@ -42,7 +57,7 @@ class Answer:
     text: str
     refused: bool = False
     reason: str = "ok"          # ok | not_in_sources | off_topic | invalid_output | unsupported_claims |
-    citations: list[Citation] = field(default_factory=list)   # bad_question | rate_limited | budget | error
+    citations: list[Citation] = field(default_factory=list)   # bad_question | blocked | rate_limited | budget | error
     cached: bool = False
     meta: dict = field(default_factory=dict)
 
@@ -150,6 +165,8 @@ class AnswerPipeline:
         if len(q) > self.max_chars:
             return Answer(f"Please keep your question under {self.max_chars} characters.", True, "bad_question")
 
+        if looks_like_injection(q):
+            return Answer(BLOCKED, True, "blocked")
         if self.cache is not None:
             hit = self.cache.get(q)
             if hit is not None:
@@ -175,7 +192,8 @@ class AnswerPipeline:
             log.warning("refused after validation failure: %s", failure)
             return Answer(NOT_IN_SOURCES, True, failure[0], meta=meta)
         if not data["answerable"]:
-            text = data["answer"] if 0 < len(data["answer"]) <= 300 else NOT_IN_SOURCES
+            own = data["answer"]
+            text = f"{own} {CONTACT_HINT}" if 0 < len(own) <= 300 else NOT_IN_SOURCES
             return self._remember(q, Answer(text, True, "not_in_sources", meta=meta))
 
         by_id = {f"S{i}": c for i, c in enumerate(chunks, 1)}
