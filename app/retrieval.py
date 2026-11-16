@@ -123,6 +123,16 @@ class Retriever:
         coverage = len(words & self._doc_tokens[best]) / len(words) if words and kw_top > 0 else 0.0
         return {"dense_top": dense_top, "kw_top": kw_top, "kw_coverage": coverage}
 
+    def project_words(self) -> set[str]:
+        """Words from project names (trace, promptify, origin, aqi, ...): a question containing one is about that project."""
+        return {w for p in set(self._projects) if p for w in re.findall(r"[a-z0-9]+", p.lower())
+                if len(w) >= 3 and w != "site"}
+
+    def pinned(self, source_type: str, section_prefix: str) -> list[dict]:
+        """Chunks that should always accompany certain questions, found by source type and section name."""
+        return [c for c in self.index.chunks
+                if c["source_type"] == source_type and (c.get("section") or "").lower().startswith(section_prefix.lower())]
+
     def _mask(self, source_types, projects) -> np.ndarray:
         mask = np.ones(len(self.index.chunks), dtype=bool)
         if source_types:

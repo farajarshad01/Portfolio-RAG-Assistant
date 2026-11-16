@@ -150,5 +150,17 @@ class ThresholdTests(unittest.TestCase):
         self.assertGreaterEqual(b["balanced"], 0.75)
 
 
+class HelperTests(unittest.TestCase):
+    def test_project_words_come_from_project_names(self):
+        words = make_retriever().project_words()
+        self.assertTrue({"trace", "origin", "promptify"} <= words)
+        self.assertNotIn("site", words)
+
+    def test_pinned_finds_chunks_by_source_type_and_section_prefix(self):
+        r = make_retriever()
+        self.assertEqual([c["id"] for c in r.pinned("writeup", "what went")], ["c1"])
+        self.assertEqual(r.pinned("resume", "Experience"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

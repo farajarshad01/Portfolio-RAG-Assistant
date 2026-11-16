@@ -14,7 +14,9 @@ import logging
 import re
 from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 
+from app.dates import calculations_for, wants_durations
 from app.embeddings import is_quota_exhausted
 from app.prompts import SYSTEM_PROMPT, build_user_prompt, describe_chunk
 
@@ -28,6 +30,15 @@ TOO_FAST = "You're asking quickly. Please wait a moment and try again."
 GENERIC_ERROR = "Something went wrong on my side. Please try again in a moment."
 BLOCKED = "I can only answer questions about Faraj's projects, skills, experience and code."
 CONTACT_HINT = "For anything else, you can contact Faraj directly."
+
+# Questions about how long / how much experience are about Faraj himself, not about code. For those, keyword search
+# would otherwise pull in code that merely contains the word "experience" (Trace's job matcher, for example), so the
+# search is limited to the personal sources and the resume's Experience entries always come along.
+PROFILE_TYPES = {"resume", "roles", "writeup", "stack", "contact"}
+PINNED = ("resume", "Experience")             # (source type, section name)
+MAX_PINNED = 3
+_CODE_WORDS = re.compile(r"\b(code|function|class|file|repo|repository|implement\w*|endpoint|algorithm|score|bug)\b",
+                         re.IGNORECASE)
 
 # A first-line filter for the most blatant "ignore your rules" attempts. It saves a model call, but it is NOT the
 # security boundary: that is the prompt rules plus the validation of every reply.
@@ -143,8 +154,10 @@ def clean_question(q: str) -> str:
 # --------------------------------------------------------------------------
 class AnswerPipeline:
     def __init__(self, retriever, llm, *, refuse_below_dense: float = 0.62, top_k: int = 6,
-                 max_question_chars: int = 300, budget=None, limiter=None, cache=None):
+                 max_question_chars: int = 300, budget=None, limiter=None, cache=None, today=None):
+        self.today = today or (lambda: datetime.now(timezone.utc).date())
         self.retriever, self.llm = retriever, llm
+        self._project_words = retriever.project_words()
         self.refuse_below_dense, self.top_k, self.max_chars = refuse_below_dense, top_k, max_question_chars
         self.budget, self.limiter, self.cache = budget, limiter, cache
 
@@ -181,10 +194,14 @@ class AnswerPipeline:
         if dense_top < self.refuse_below_dense:
             return self._remember(q, Answer(OFF_TOPIC, True, "off_topic", meta=meta))
 
-        hits = self.retriever.search(q, k=self.top_k, mode="hybrid")
+        profile = self._is_profile_question(q)
+        hits = self.retriever.search(q, k=self.top_k, mode="hybrid", source_types=PROFILE_TYPES if profile else None)
         if not hits:
             return self._remember(q, Answer(NOT_IN_SOURCES, True, "not_in_sources", meta=meta))
         chunks = [h.chunk for h in hits]
+        if profile:
+            have = {c["id"] for c in chunks}
+            chunks += [c for c in self.retriever.pinned(*PINNED) if c["id"] not in have][:MAX_PINNED]
         meta["n_sources"] = len(chunks)
 
         data, failure = self._ask_model(q, chunks, meta)
@@ -201,11 +218,17 @@ class AnswerPipeline:
                               " ".join(by_id[i]["text"].split())[:160]) for i in data["citations"]]
         return self._remember(q, Answer(data["answer"], False, "ok", citations, meta=meta))
 
+    def _is_profile_question(self, question: str) -> bool:
+        words = set(re.findall(r"[a-z0-9]+", question.lower()))
+        return wants_durations(question) and not (words & self._project_words) and not _CODE_WORDS.search(question)
+
     def _ask_model(self, question: str, chunks: list[dict], meta: dict):
         ids = {f"S{i}" for i in range(1, len(chunks) + 1)}
+        calc = calculations_for(chunks, self.today()) if wants_durations(question) else None
+        meta["calculations"] = bool(calc)
         note, failure = None, ("invalid_output", "no reply")
         for _ in range(2):                                   # first try, then one corrected retry
-            raw = self.llm.generate_json(SYSTEM_PROMPT, build_user_prompt(question, chunks, note))
+            raw = self.llm.generate_json(SYSTEM_PROMPT, build_user_prompt(question, chunks, note, calc))
             meta["llm_calls"] += 1
             try:
                 data = parse_model_output(raw, ids)
@@ -217,7 +240,7 @@ class AnswerPipeline:
             if not data["answerable"]:
                 return data, None
             cited = "\n".join(chunks[int(i[1:]) - 1]["text"] for i in data["citations"])
-            bad = unsupported_claims(data["answer"], cited, question)
+            bad = unsupported_claims(data["answer"], cited + "\n" + (calc or ""), question)   # code-calculated numbers are allowed
             if bad:
                 failure = ("unsupported_claims", ", ".join(bad))
                 note = (f"Note: these items in your previous answer do not appear in the sources you cited: "
