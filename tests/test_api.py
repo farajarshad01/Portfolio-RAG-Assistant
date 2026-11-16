@@ -33,6 +33,11 @@ class ApiTests(unittest.TestCase):
         self.pipeline = StubPipeline()
         self.client = TestClient(create_app(self.pipeline, allowed_origins=[ORIGIN]))
 
+    def test_root_points_to_the_docs_and_health_check(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual((r.json()["docs"], r.json()["health"]), ("/docs", "/api/health"))
+
     def test_health_reports_the_index(self):
         r = self.client.get("/api/health")
         self.assertEqual(r.status_code, 200)

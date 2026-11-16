@@ -57,6 +57,12 @@ def create_app(pipeline=None, allowed_origins=None) -> FastAPI:
     app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_methods=["GET", "POST"],
                        allow_headers=["Content-Type"])
 
+    @app.get("/")
+    def root():
+        """A friendly pointer, so opening the server's address in a browser does not just say Not Found."""
+        return {"name": "Portfolio RAG Assistant API", "docs": "/docs", "health": "/api/health",
+                "chat": "POST /api/chat with {\"question\": \"...\"}"}
+
     @app.get("/api/health")
     def health(request: Request):
         manifest = request.app.state.pipeline.retriever.index.manifest
