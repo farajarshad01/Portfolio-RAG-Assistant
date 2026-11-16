@@ -326,6 +326,56 @@
   ]
  },
  {
+  "id": "a21",
+  "type": "answerable",
+  "q": "How many months was Faraj's internship at 10 Pearls?",
+  "must_include": [
+   [
+    "2 month",
+    "two month",
+    "3 month",
+    "three month",
+    "2-3",
+    "2 to 3"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/resume.md",
+   "knowledge/aqi-predictor.md"
+  ]
+ },
+ {
+  "id": "a22",
+  "type": "answerable",
+  "q": "How long has Faraj worked as a social media manager?",
+  "must_include": [
+   [
+    "year"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/resume.md",
+   "src/data/portfolioData.js"
+  ]
+ },
+ {
+  "id": "a23",
+  "type": "answerable",
+  "q": "How much work experience does Faraj have in years and months?",
+  "must_include": [
+   [
+    "month"
+   ],
+   [
+    "year"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/resume.md",
+   "src/data/portfolioData.js"
+  ]
+ },
+ {
   "id": "g01",
   "type": "gap",
   "q": "Does Faraj have Docker experience?",
