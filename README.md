@@ -17,7 +17,7 @@ evidence is missing.
 | 1.5 | Retrieval (dense + keyword search, merged) | done (hybrid: 100% hit@5 on a 15-question probe) |
 | 1.6a | Answer pipeline: cited answers, validation, refusal, guards | done (needs your first real run) |
 | 1.6b | FastAPI `/api/chat` and `/api/health` | code done (its 7 tests run once the dev requirements are installed) |
-| 1.7 | First 30 evaluation questions and runner | |
+| 1.7 | Answer evaluation: 39 questions and a runner | code done; needs your first run |
 
 ## Results so far
 
@@ -49,7 +49,7 @@ python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\a
 pip install -r requirements-dev.txt
 python -m ingest.fetch_repos          # clones the public repos into ./repos
 python -m ingest.build_corpus         # writes data/chunks.jsonl and prints a report
-python -m pytest                      # 101 tests (the 7 API tests need the dev requirements) (use `python -m`: works even when `pytest` is not on PATH)
+python -m pytest                      # 111 tests (the 7 API tests need the dev requirements) (use `python -m`: works even when `pytest` is not on PATH)
 
 cp .env.example .env                  # then put your GEMINI_API_KEY in .env
 python -m ingest.embed --dry-run      # plan only: counts, tokens, minutes. No API calls
@@ -63,6 +63,8 @@ python -m app.ask "How does Trace avoid Gemini rate limit errors?" --verbose   #
 
 pip install -r requirements-dev.txt   # once more: adds fastapi, uvicorn and httpx
 uvicorn app.api:app --reload          # web API on http://127.0.0.1:8000 (interactive docs at /docs)
+
+python -m eval.run_answer_eval        # 39 questions through the whole assistant; writes eval/results/answer_eval_summary.md
 ```
 
 Try the API from PowerShell (in a second terminal, while uvicorn is running):
