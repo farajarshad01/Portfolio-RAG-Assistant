@@ -26,12 +26,17 @@ than the sources show.
 5. Every statement of fact must be supported by the sources you cite. Cite every source you use. Copy numbers, \
 dates, names, emails and links exactly as the sources give them.
 6. Be concise: usually 2 to 5 sentences of plain text, no markdown. Speak about Faraj in the third person.
+7. A <calculations> block may follow the sources. It holds durations calculated by code from dates written in the \
+sources, plus today's date. For questions about experience, tenure or how long, use those numbers instead of doing \
+date arithmetic yourself, and still cite the source that contains the dates. Describe each relevant role with its own \
+length and say what kind of work it was. Do not add up overlapping periods, and do not count education or personal \
+projects as work experience unless asked. If the sources show no dates for what was asked, say so.
 
 Reply with a single JSON object and nothing else:
 {"answerable": true or false, "answer": "<text>", "citations": ["S1", "S3"]}
 "citations" lists the ids of the sources that support the answer. It may be empty only when "answerable" is false."""
 
-_TAGS = re.compile(r"</?\s*(sources|question)\s*>", re.IGNORECASE)
+_TAGS = re.compile(r"</?\s*(sources|question|calculations)\s*>", re.IGNORECASE)
 
 
 def neutralize(text: str) -> str:
@@ -54,8 +59,11 @@ def describe_chunk(c: dict) -> str:
     return (st or "source").capitalize() + (f", section: {c['section']}" if c.get("section") else "")
 
 
-def build_user_prompt(question: str, chunks: list[dict], note: str | None = None) -> str:
+def build_user_prompt(question: str, chunks: list[dict], note: str | None = None,
+                      calculations: str | None = None) -> str:
     blocks = [f"[S{i}] ({describe_chunk(c)})\n{neutralize(c['text'])}" for i, c in enumerate(chunks, 1)]
-    prompt = ("<sources>\n" + "\n\n".join(blocks) + "\n</sources>\n\n<question>\n"
-              + neutralize(question) + "\n</question>")
+    prompt = "<sources>\n" + "\n\n".join(blocks) + "\n</sources>\n\n"
+    if calculations:                     # labels in it come from the sources, so it is neutralized like them
+        prompt += "<calculations>\n" + neutralize(calculations) + "\n</calculations>\n\n"
+    prompt += "<question>\n" + neutralize(question) + "\n</question>"
     return prompt + ("\n\n" + note if note else "")
