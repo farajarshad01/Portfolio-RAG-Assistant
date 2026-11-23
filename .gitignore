@@ -10,3 +10,5 @@ node_modules/
 # generated locally; the deployable index in index/ IS committed
 data/*
 !data/.gitkeep
+# web app build output
+web/dist/
