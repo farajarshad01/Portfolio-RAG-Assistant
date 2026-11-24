@@ -6,6 +6,7 @@ export const site = {
   intro:
     'Forecasting pipelines, LLM apps and full-stack products, from the first dataset to a live deploy. ' +
     'Ask the assistant anything about my work or scroll down to see the projects.',
+  suggestions: ['Does Faraj know Docker?', 'How does Trace avoid Gemini rate limits?', 'How much experience does Faraj have?'],
 }
 
 const GH = 'https://github.com/farajarshad01/'

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import Landing from './components/Landing.jsx'
 import Projects from './components/Projects.jsx'
+import Chat from './components/Chat.jsx'
 import ProgressDots from './components/ProgressDots.jsx'
-import Orb from './components/Orb.jsx'
 import { useTheme } from './theme.js'
 import { projects } from './data.js'
 import { startSmoothScroll } from './smoothScroll.js'
@@ -22,11 +22,7 @@ export default function App() {
       <ProgressDots sections={SECTIONS} />
       <Landing theme={theme} onToggleTheme={toggleTheme} />
       <Projects />
-      <section id="assistant" className="assistant">
-        <Orb size={210} />
-        <h2>Ask the assistant</h2>
-        <p>The chat arrives in the next step.</p>
-      </section>
+      <Chat />
     </>
   )
 }
