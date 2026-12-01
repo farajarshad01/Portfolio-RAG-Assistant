@@ -12,3 +12,5 @@ data/*
 !data/.gitkeep
 # web app build output
 web/dist/
+# Vercel CLI link
+.vercel/
