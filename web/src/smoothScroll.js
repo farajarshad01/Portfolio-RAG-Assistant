@@ -33,3 +33,12 @@ export function scrollToId(id) {
   if (lenis) lenis.scrollTo(el, { duration: 1.8 })
   else el.scrollIntoView({ behavior: 'smooth' })
 }
+
+// Freeze page scrolling while a dialog is open (and release it afterwards).
+export function lockScroll(locked) {
+  if (lenis) {
+    if (locked) lenis.stop()
+    else lenis.start()
+  }
+  document.documentElement.style.overflow = locked ? 'hidden' : ''
+}
