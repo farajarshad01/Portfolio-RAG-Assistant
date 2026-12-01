@@ -1,5 +1,6 @@
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from app.answer import Answer, Citation
 
@@ -32,6 +33,15 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.pipeline = StubPipeline()
         self.client = TestClient(create_app(self.pipeline, allowed_origins=[ORIGIN]))
+
+    def test_a_failed_start_gives_a_friendly_500_instead_of_a_traceback(self):
+        with mock.patch("app.api.load_settings", side_effect=RuntimeError("no key")):
+            client = TestClient(create_app(None, allowed_origins=[ORIGIN]))
+            chat = client.post("/api/chat", json={"question": "hi"})
+            health = client.get("/api/health")
+        self.assertEqual((chat.status_code, chat.json()["reason"]), (500, "error"))
+        self.assertNotIn("no key", chat.text)
+        self.assertEqual(health.status_code, 503)
 
     def test_root_points_to_the_docs_and_health_check(self):
         r = self.client.get("/")

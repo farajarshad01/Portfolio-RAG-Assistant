@@ -7,8 +7,9 @@ plain functions in a thread pool, so one slow question does not block the others
 """
 import logging
 import os
+import threading
 import time
-from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,8 @@ from app.config import load_settings
 from app.factory import build_pipeline
 
 log = logging.getLogger("rag")
+ROOT = Path(__file__).resolve().parents[1]      # the project folder, wherever the app is started from
+_BUILD_LOCK = threading.Lock()
 
 # How an outcome is reported to the browser. Everything not listed (answers, polite refusals) is a plain 200.
 STATUS_BY_REASON = {"rate_limited": 429, "budget": 429, "bad_question": 400, "error": 500}
@@ -38,17 +41,24 @@ def client_id_from(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@asynccontextmanager
-async def _lifespan(app: FastAPI):
-    if getattr(app.state, "pipeline", None) is None:          # tests inject their own pipeline instead
-        settings = load_settings()
-        cache = None if os.environ.get("QUERY_CACHE", "on").lower() == "off" else "data/query_cache.json"
-        app.state.pipeline = build_pipeline(settings, query_cache_path=cache)
-    yield
+def get_pipeline(app: FastAPI):
+    """The answer pipeline, built the first time it is needed. Serverless hosts do not always run startup events,
+    so nothing depends on them. The lock stops two simultaneous first requests from building it twice."""
+    if app.state.pipeline is None:
+        with _BUILD_LOCK:
+            if app.state.pipeline is None:
+                settings = load_settings()
+                cache = None if os.environ.get("QUERY_CACHE", "on").lower() == "off" else str(ROOT / "data" / "query_cache.json")
+                app.state.pipeline = build_pipeline(settings, index_dir=str(ROOT / "index"), query_cache_path=cache)
+    return app.state.pipeline
+
+
+UNAVAILABLE = {"answer": "The assistant is not available right now. Please try again later.", "refused": True,
+               "reason": "error", "cached": False, "citations": []}
 
 
 def create_app(pipeline=None, allowed_origins=None) -> FastAPI:
-    app = FastAPI(title="Portfolio RAG Assistant", lifespan=_lifespan)
+    app = FastAPI(title="Portfolio RAG Assistant")
     app.state.pipeline = pipeline
 
     if allowed_origins is None:
@@ -65,14 +75,23 @@ def create_app(pipeline=None, allowed_origins=None) -> FastAPI:
 
     @app.get("/api/health")
     def health(request: Request):
-        manifest = request.app.state.pipeline.retriever.index.manifest
+        try:
+            manifest = get_pipeline(request.app).retriever.index.manifest
+        except Exception:  # noqa: BLE001 - missing key or index
+            log.exception("could not start the assistant")
+            return JSONResponse(status_code=503, content={"status": "error"})
         return {"status": "ok", "embed_model": manifest.get("model"), "dim": manifest.get("dim"),
                 "chunks": manifest.get("n_chunks"), "built_at": manifest.get("built_at")}
 
     @app.post("/api/chat")
     def chat(body: ChatRequest, request: Request):
         started = time.perf_counter()
-        answer = request.app.state.pipeline.answer(body.question, client_id_from(request))
+        try:
+            pipeline = get_pipeline(request.app)
+        except Exception:  # noqa: BLE001 - missing key or index: tell the visitor nothing technical
+            log.exception("could not start the assistant")
+            return JSONResponse(status_code=500, content=UNAVAILABLE)
+        answer = pipeline.answer(body.question, client_id_from(request))
         # log the outcome, never the question text: visitors' questions are their data
         log.info("chat reason=%s cached=%s dense_top=%s llm_calls=%s ms=%d", answer.reason, answer.cached,
                  answer.meta.get("dense_top"), answer.meta.get("llm_calls"), (time.perf_counter() - started) * 1000)
