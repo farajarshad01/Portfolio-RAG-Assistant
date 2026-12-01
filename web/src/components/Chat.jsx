@@ -32,7 +32,7 @@ export default function Chat() {
   return (
     <section id="assistant" className="assistant">
       <Orb size={170} state={busy ? 'thinking' : 'idle'} />
-      <h2>Ask the assistant</h2>
+      <h2>Ask the Assistant</h2>
       <p className="sub">Answers come only from Faraj&apos;s resume, write-ups and code, with sources.</p>
       <div className="chips">
         {site.suggestions.map((q) => (

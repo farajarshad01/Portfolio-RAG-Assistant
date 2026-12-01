@@ -6,9 +6,7 @@ export default function Landing({ theme, onToggleTheme }) {
   return (
     <section id="top" className="hero">
       <nav className="topnav">
-        <a className="pillbtn" href="#projects">Projects</a>
-        <a className="pillbtn" href="#skills">Skills</a>
-        <a className="pillbtn solid" href="#contact">Contact</a>
+        <a className="resume" href="/Faraj-Arshad-Resume.pdf" target="_blank" rel="noreferrer">Resume</a>
         <button className="pillbtn round" onClick={onToggleTheme} aria-label={`Switch to ${next} mode`}>
           {theme === 'dark' ? '☀' : '☾'}
         </button>
@@ -21,7 +19,7 @@ export default function Landing({ theme, onToggleTheme }) {
           <p className="lede">{site.intro}</p>
           <div className="actions">
             <a className="btn light" href="#projects">See the projects ↓</a>
-            <a className="btn ink" href="#assistant"><Orb size={22} /> Ask my assistant</a>
+            <a className="btn ink" href="#assistant"><Orb size={22} /> Ask my Assistant</a>
           </div>
         </div>
         <Orb size={430} />
