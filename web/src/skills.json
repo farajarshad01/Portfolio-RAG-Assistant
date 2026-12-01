@@ -1,0 +1,190 @@
+[
+  {
+    "group": "AI and machine learning",
+    "skills": [
+      {
+        "name": "Machine Learning",
+        "level": "working"
+      },
+      {
+        "name": "CatBoost",
+        "level": "working"
+      },
+      {
+        "name": "XGBoost",
+        "level": "working"
+      },
+      {
+        "name": "Scikit-learn",
+        "level": "working"
+      },
+      {
+        "name": "SHAP",
+        "level": "working"
+      },
+      {
+        "name": "Time-Series Forecasting",
+        "level": "working"
+      },
+      {
+        "name": "Feature Engineering",
+        "level": "working"
+      },
+      {
+        "name": "Hyperparameter Tuning",
+        "level": "working"
+      },
+      {
+        "name": "Generative AI Integration",
+        "level": "working"
+      },
+      {
+        "name": "Google Gemini API",
+        "level": "working"
+      },
+      {
+        "name": "Retrieval-Augmented Generation (RAG)",
+        "level": "working"
+      },
+      {
+        "name": "Embeddings and Semantic Search",
+        "level": "working"
+      },
+      {
+        "name": "Hybrid Retrieval (BM25 plus dense search)",
+        "level": "working"
+      },
+      {
+        "name": "LLM Output Validation",
+        "level": "working"
+      },
+      {
+        "name": "Prompt Injection Defense",
+        "level": "working"
+      },
+      {
+        "name": "RAG Evaluation",
+        "level": "working"
+      }
+    ]
+  },
+  {
+    "group": "Backend and data",
+    "skills": [
+      {
+        "name": "Python",
+        "level": "working"
+      },
+      {
+        "name": "FastAPI",
+        "level": "working"
+      },
+      {
+        "name": "REST API Development",
+        "level": "working"
+      },
+      {
+        "name": "SQL",
+        "level": "working"
+      },
+      {
+        "name": "PostgreSQL",
+        "level": "working"
+      },
+      {
+        "name": "Supabase",
+        "level": "working"
+      },
+      {
+        "name": "SQLAlchemy",
+        "level": "working"
+      },
+      {
+        "name": "Pandas",
+        "level": "working"
+      },
+      {
+        "name": "NumPy",
+        "level": "working"
+      },
+      {
+        "name": "Hopsworks",
+        "level": "working"
+      },
+      {
+        "name": "Web Scraping",
+        "level": "working"
+      },
+      {
+        "name": "API Rate Limiting and Quota Management",
+        "level": "working"
+      }
+    ]
+  },
+  {
+    "group": "Frontend",
+    "skills": [
+      {
+        "name": "JavaScript",
+        "level": "working"
+      },
+      {
+        "name": "React",
+        "level": "working"
+      },
+      {
+        "name": "Next.js",
+        "level": "working"
+      },
+      {
+        "name": "HTML and CSS",
+        "level": "working"
+      },
+      {
+        "name": "Tailwind CSS",
+        "level": "working"
+      },
+      {
+        "name": "Framer Motion",
+        "level": "working"
+      },
+      {
+        "name": "Streamlit",
+        "level": "working"
+      }
+    ]
+  },
+  {
+    "group": "Automation and deployment",
+    "skills": [
+      {
+        "name": "Git and GitHub",
+        "level": "working"
+      },
+      {
+        "name": "GitHub Actions",
+        "level": "working"
+      },
+      {
+        "name": "CI/CD Automation",
+        "level": "working"
+      },
+      {
+        "name": "Pytest",
+        "level": "working"
+      },
+      {
+        "name": "Vercel",
+        "level": "working"
+      },
+      {
+        "name": "Streamlit Community Cloud",
+        "level": "working"
+      },
+      {
+        "name": "Serverless Python Functions (Vercel)",
+        "level": "learning"
+      }
+    ]
+  }
+]

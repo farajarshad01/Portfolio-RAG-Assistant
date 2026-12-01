@@ -1,7 +1,6 @@
 # Consolidated skills profile
 # Levels: learning | working | strong | none
 # "working" indicates practical project use, not mastery.
-# Entries marked learning for the Portfolio RAG Assistant are in progress; they move to working once the project is complete.
 
 skills:
   # Backend development
@@ -116,41 +115,41 @@ skills:
     projects: [AQI Predictor]
     evidence: Compared iterations, learning rate and depth configurations for CatBoost (seven candidates) and XGBoost (six candidates) on a chronological split.
 
-  # Planned for the Portfolio RAG Assistant (in progress)
+  # Portfolio RAG Assistant
   - skill: Retrieval-Augmented Generation (RAG)
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Building a RAG assistant over a resume, project write-ups and source code, with cited answers and refusal when evidence is missing.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Built a RAG assistant over a resume, project write-ups and source code with hybrid retrieval, cited answers, and a refusal when the sources lack the answer.
 
   - skill: Embeddings and Semantic Search
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Using Gemini embeddings and vector similarity search to retrieve relevant passages and code.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Embedded the portfolio corpus with Gemini embeddings and searched it by cosine similarity over a prebuilt read-only index.
 
   - skill: Hybrid Retrieval (BM25 plus dense search)
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Combining keyword and semantic search with rank fusion, especially for code identifiers.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Combined BM25 keyword search with vector search using reciprocal rank fusion, and measured each approach against the merged result on a question set.
 
   - skill: Code-Aware Chunking and Code Search
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Splitting source files by function and class so answers can cite files and line ranges.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Split Python and JavaScript into function-level chunks with line numbers so answers link to the exact lines on GitHub.
 
   - skill: LLM Output Validation
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Adding citation checks, support checks, schema validation and low-confidence refusal to generated answers.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Validated every model reply in code (JSON shape, citations only from retrieved sources, no invented numbers or links) with one corrected retry before refusing.
 
   - skill: Prompt Injection Defense
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Designing guards and adversarial tests for a public-facing LLM endpoint.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Treated sources and questions as data, blocked blatant injection phrases, and tested adversarial questions as part of the evaluation.
 
   - skill: RAG Evaluation
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Building a test set and measuring retrieval hit rate, citation validity and supported-claim rate, with ablations.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Built a 42-question evaluation (answerable, honest gaps, unanswerable and adversarial) and measured retrieval hit rate, answer facts, citations and refusals.
 
   - skill: Serverless Python Functions (Vercel)
     level: learning
