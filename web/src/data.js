@@ -5,7 +5,7 @@ export const site = {
   headline: 'I build AI/ML Products that ship.',
   intro:
     'Forecasting pipelines, LLM apps and full-stack products, from the first dataset to a live deploy. ' +
-    'Ask the assistant anything about my work or scroll down to see the projects.',
+    'Ask the Assistant anything about my work or scroll down to see the projects.',
   suggestions: ['Does Faraj know Docker?', 'How does Trace avoid Gemini rate limits?', 'How much experience does Faraj have?'],
 }
 
@@ -53,3 +53,17 @@ export const projects = [
     links: [{ label: 'Live', href: 'https://origin-iv.vercel.app/' }, { label: 'GitHub', href: GH + 'Origin-IV-Clothing-Store' }],
   },
 ]
+
+// The footer. The Email and Call buttons open the visitor's mail app and phone dialler; delete a link to remove it.
+export const contact = {
+  heading: "Let's work together",
+  cta: 'Say hello',
+  line: 'Open to Associate and Junior level positions for the following roles:',
+  roles: ['Software Engineer', 'AI/ML Engineer', 'Python Developer', 'Data Scientist'],
+  links: [
+    { label: 'Email', href: 'mailto:faraj.arshad01@gmail.com' },
+    { label: 'Call', href: 'tel:+923058748258' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/faraj-arshad/' },
+    { label: 'GitHub', href: 'https://github.com/farajarshad01' },
+  ],
+}
