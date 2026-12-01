@@ -376,6 +376,23 @@
   ]
  },
  {
+  "id": "a24",
+  "type": "answerable",
+  "q": "Is Faraj experienced with RAG?",
+  "must_include": [
+   [
+    "working",
+    "built",
+    "real project",
+    "portfolio",
+    "assistant"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/stack.yaml"
+  ]
+ },
+ {
   "id": "g01",
   "type": "gap",
   "q": "Does Faraj have Docker experience?",
@@ -437,21 +454,6 @@
     "not yet",
     "no verified",
     "does not"
-   ]
-  ],
-  "expect_sources": [
-   "knowledge/stack.yaml"
-  ]
- },
- {
-  "id": "g05",
-  "type": "gap",
-  "q": "Is Faraj experienced with RAG?",
-  "must_include": [
-   [
-    "learning",
-    "in progress",
-    "building"
    ]
   ],
   "expect_sources": [
