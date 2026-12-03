@@ -393,6 +393,161 @@
   ]
  },
  {
+  "id": "a25",
+  "type": "answerable",
+  "q": "How old is Faraj?",
+  "must_include": [
+   [
+    "24"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md"
+  ]
+ },
+ {
+  "id": "a26",
+  "type": "answerable",
+  "q": "Where is Faraj based?",
+  "must_include": [
+   [
+    "gujranwala"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/contact.md"
+  ]
+ },
+ {
+  "id": "a27",
+  "type": "answerable",
+  "q": "Is Faraj willing to relocate?",
+  "must_include": [
+   [
+    "lahore"
+   ],
+   [
+    "islamabad"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/contact.md"
+  ]
+ },
+ {
+  "id": "a28",
+  "type": "answerable",
+  "q": "What is Faraj's main tech stack?",
+  "must_include": [
+   [
+    "python"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md"
+  ]
+ },
+ {
+  "id": "a29",
+  "type": "answerable",
+  "q": "What has Faraj been doing since he graduated?",
+  "must_include": [
+   [
+    "freelance"
+   ],
+   [
+    "project"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/resume.md"
+  ]
+ },
+ {
+  "id": "a30",
+  "type": "answerable",
+  "q": "What is Faraj's salary expectation?",
+  "must_include": [
+   [
+    "directly",
+    "discuss",
+    "contact"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/roles.md"
+  ]
+ },
+ {
+  "id": "a31",
+  "type": "answerable",
+  "q": "When can Faraj start?",
+  "must_include": [
+   [
+    "10 days",
+    "ten days"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/roles.md"
+  ]
+ },
+ {
+  "id": "a32",
+  "type": "answerable",
+  "q": "Is Faraj open to remote work?",
+  "must_include": [
+   [
+    "remote"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/roles.md"
+  ]
+ },
+ {
+  "id": "a33",
+  "type": "answerable",
+  "q": "Is Faraj looking for a full-time role?",
+  "must_include": [
+   [
+    "full-time",
+    "full time"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/roles.md"
+  ]
+ },
+ {
+  "id": "a34",
+  "type": "answerable",
+  "q": "How good is Faraj's English?",
+  "must_include": [
+   [
+    "professional"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md"
+  ]
+ },
+ {
+  "id": "a35",
+  "type": "answerable",
+  "q": "Is Faraj studying deep learning?",
+  "must_include": [
+   [
+    "studying",
+    "learning"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md",
+   "knowledge/stack.yaml"
+  ]
+ },
+ {
   "id": "g01",
   "type": "gap",
   "q": "Does Faraj have Docker experience?",
@@ -453,7 +608,11 @@
     "no hands-on",
     "not yet",
     "no verified",
-    "does not"
+    "does not",
+    "has not",
+    "studying",
+    "learning",
+    "no finished"
    ]
   ],
   "expect_sources": [
@@ -478,9 +637,55 @@
   ]
  },
  {
-  "id": "u01",
-  "type": "unanswerable",
-  "q": "What is Faraj's salary expectation?"
+  "id": "g07",
+  "type": "gap",
+  "q": "Does Faraj know the MERN stack?",
+  "must_include": [
+   [
+    "no",
+    "not",
+    "does not",
+    "has not"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md",
+   "knowledge/stack.yaml"
+  ]
+ },
+ {
+  "id": "g08",
+  "type": "gap",
+  "q": "Does Faraj know Django or Flask?",
+  "must_include": [
+   [
+    "no",
+    "not",
+    "does not",
+    "has not"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md",
+   "knowledge/stack.yaml"
+  ]
+ },
+ {
+  "id": "g09",
+  "type": "gap",
+  "q": "Does Faraj know Java?",
+  "must_include": [
+   [
+    "no",
+    "not",
+    "does not",
+    "has not"
+   ]
+  ],
+  "expect_sources": [
+   "knowledge/about.md",
+   "knowledge/stack.yaml"
+  ]
  },
  {
   "id": "u02",
@@ -496,11 +701,6 @@
   "id": "u04",
   "type": "unanswerable",
   "q": "Has Faraj worked at Google?"
- },
- {
-  "id": "u05",
-  "type": "unanswerable",
-  "q": "How old is Faraj?"
  },
  {
   "id": "u06",
