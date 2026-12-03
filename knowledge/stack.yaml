@@ -152,9 +152,9 @@ skills:
     evidence: Built a 42-question evaluation (answerable, honest gaps, unanswerable and adversarial) and measured retrieval hit rate, answer facts, citations and refusals.
 
   - skill: Serverless Python Functions (Vercel)
-    level: learning
-    projects: [Portfolio RAG Assistant (in progress)]
-    evidence: Deploying a FastAPI backend as Vercel functions alongside a React frontend.
+    level: working
+    projects: [Portfolio RAG Assistant]
+    evidence: Deployed the FastAPI backend as a Vercel serverless function alongside a React frontend.
 
   - skill: API Rate Limiting and Quota Management
     level: working
@@ -286,16 +286,41 @@ skills:
     evidence: No DAG-based workflow-orchestration experience.
 
   - skill: PyTorch
-    level: none
+    level: learning
     projects: []
-    evidence: No verified model development using PyTorch.
+    evidence: Currently studying deep learning with PyTorch. No finished project yet.
 
   - skill: TensorFlow
-    level: none
+    level: learning
     projects: []
-    evidence: No verified model development using TensorFlow.
+    evidence: Currently studying deep learning with TensorFlow. No finished project yet.
 
   - skill: Redis
     level: none
     projects: []
     evidence: No verified caching, queue, or in-memory data-store implementation.
+
+  - skill: MERN Stack (MongoDB, Express.js, React, Node.js)
+    level: none
+    projects: []
+    evidence: No hands-on work in the MERN stack. His main stack is Python based, and React is used on the frontend only.
+
+  - skill: Django
+    level: none
+    projects: []
+    evidence: No hands-on experience with Django.
+
+  - skill: Flask
+    level: none
+    projects: []
+    evidence: No hands-on experience with Flask.
+
+  - skill: Java
+    level: none
+    projects: []
+    evidence: No hands-on experience with Java.
+
+  - skill: Deep Learning
+    level: learning
+    projects: []
+    evidence: Currently studying deep learning. No finished project yet.
