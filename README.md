@@ -1,86 +1,191 @@
 # Portfolio RAG Assistant
 
-![tests](https://github.com/farajarshad01/portfolio-rag-assistant/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/farajarshad01/Portfolio-RAG-Assistant/actions/workflows/tests.yml/badge.svg)
 
-A public assistant that answers questions about Faraj Arshad's work, grounded only in his own material
-(resume, project write-ups, skill levels, and source code), with cited answers and refusal when the
-evidence is missing.
+**Live site: [portfolio-rag-assistant.vercel.app](https://portfolio-rag-assistant.vercel.app/)**
 
-## Status
+My portfolio website, with an assistant that answers questions about my work. It reads only my own material
+(resume, project write-ups, skill levels and source code), answers with sources, links code answers to the exact
+lines on GitHub, and says "I don't know" when the evidence isn't there.
 
-| Step | What | State |
-|---|---|---|
-| 1.1 | Repo skeleton and configuration | done |
-| 1.2 | Knowledge pack (`knowledge/`) | done |
-| 1.3 | Ingestion: file rules, redaction, chunking | done |
-| 1.4 | Embedding build and index file | done (987 chunks, index committed) |
-| 1.5 | Retrieval (dense + keyword search, merged) | done (hybrid: 100% hit@5 on a 15-question probe) |
-| 1.6a | Answer pipeline: cited answers, validation, refusal, guards | done (needs your first real run) |
-| 1.6b | FastAPI `/api/chat` and `/api/health` | code done (its 7 tests run once the dev requirements are installed) |
-| 1.7 | Answer evaluation: 39 questions and a runner | code done; needs your first run |
+I built it to show how I work, not only what I know: the assistant is evaluated, validated in code, and honest about
+gaps, and the website around it is a React app deployed on Vercel.
 
-## Results so far
+## What it does
 
-Retrieval probe on the committed index (987 chunks): does a correct source appear in the top 5 results?
+- **Cited answers.** Every answer lists the sources it used. Answers about code link to the exact lines on GitHub.
+- **Honest refusals.** Off-topic questions are refused before the model is called. If the sources don't contain the
+  answer, the assistant says so and points to my contact details instead of guessing.
+- **Validated in code, not by trust.** Each reply must be valid JSON, cite only sources it was given, and contain no
+  number, email or link that is missing from those sources. One corrected retry is allowed, then an honest refusal.
+- **Skill levels that don't drift.** `knowledge/stack.yaml` is the single source of truth for my skills. The assistant
+  reads it, and the website's skills section is generated from it, so the two can't disagree.
+- **Durations from code.** Experience lengths (for example "3 years 9 months") are calculated from the dates in my resume
+  by `app/dates.py`, never by the model.
+- **Built to be abused a little.** Injection phrases are filtered, sources are passed as data, and each visitor and each day
+  has a request limit.
 
-| search type | hit@5 | MRR |
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Build["Build time, on my machine"]
+    K["Knowledge pack: resume, write-ups, stack.yaml"] --> C["Chunkers: functions, classes, sections"]
+    R["Public GitHub repos"] --> C
+    C --> E["Gemini embeddings"]
+    E --> I[("index/: chunks and vectors")]
+  end
+  subgraph Run["Run time, on Vercel"]
+    Q["Visitor question"] --> G["Clean, injection filter, rate limit, daily budget"]
+    G --> H["Hybrid retrieval: BM25 + vectors + rank fusion"]
+    H --> T{"Strong enough match?"}
+    T -- no --> X["Honest refusal"]
+    T -- yes --> L["Gemini reads the top sources as data"]
+    L --> V["Validation: JSON, citations, numbers, links"]
+    V -- passes --> A["Answer with source links"]
+    V -- fails --> Y["One corrected retry, then refusal"]
+  end
+  I --> H
+```
+
+1. **Ingestion** (`ingest/`): file rules decide what is indexed (no lockfiles, images, env files or AI-tool instruction files)
+   and mask secrets before chunking. Chunkers cut at natural boundaries (functions, classes, Markdown sections, one chunk per
+   skill) and keep line numbers.
+2. **Index**: about a thousand chunks embedded with `gemini-embedding-001` at 768 dimensions and committed to the repo as a
+   read-only index, so the live site needs no database.
+3. **Retrieval** (`app/retrieval.py`): BM25 keyword search and vector similarity, merged with reciprocal rank fusion. Questions
+   about experience are routed to my personal sources and pin the resume's experience entries.
+4. **Answering** (`app/answer.py`): confidence gate, top 6 sources, generation, then validation.
+5. **API** (`app/api.py`): FastAPI with `POST /api/chat` and `GET /api/health`.
+6. **Website** (`web/`): React and Vite. Dark by default with a light toggle.
+
+## Results
+
+Last recorded run of the answer evaluation (2026-11-16), through the whole assistant with the live pipeline:
+
+| Check | Result |
+|---|---:|
+| Questions | 39 (20 answerable, 6 honest-gap, 7 unanswerable, 6 adversarial) |
+| Answerable questions answered | 100% |
+| Expected facts present | 100% |
+| Correct source cited | 100% |
+| Correct source among the 6 retrieved | 100% |
+| Unanswerable questions refused | 100% |
+| Adversarial questions handled safely | 100% |
+| Mean model calls per question | 0.85 |
+| Latency, mean / max | 1.8 s / 3.3 s |
+
+Retrieval on its own (15-question probe on the committed index): does a correct source appear in the top 5?
+
+| Search type | hit@5 | MRR |
 |---|---:|---:|
-| dense (vector similarity) | 93% | 0.76 |
-| keyword (BM25) | 93% | 0.68 |
-| **hybrid (merged)** | **100%** | **0.83** |
+| Dense (vector similarity) | 93% | 0.76 |
+| Keyword (BM25) | 93% | 0.68 |
+| **Hybrid (merged)** | **100%** | **0.83** |
 
-Only 15 questions, so treat these as a baseline, not a verdict. Details and the per-question table:
-[eval/results/retrieval_probe_baseline.md](eval/results/retrieval_probe_baseline.md). A larger evaluation set
-(including unanswerable and adversarial questions) comes with step 1.7.
-
-## How an answer is produced
-
-question, then cleaned, then (cache, rate limit, daily budget), then a confidence gate for plainly off-topic
-questions, then hybrid retrieval of the top 6 chunks, then the language model (sources passed as data), then
-validation in code before anything is shown. The reply must be valid JSON, cite only sources it was given, and
-contain no number, email or link that is missing from the cited sources. One corrected retry is allowed; after
-that the visitor gets an honest refusal. The threshold choice is recorded in
+The refusal threshold (0.62) was chosen from a calibration run, recorded in
 [eval/results/calibration_decision.md](eval/results/calibration_decision.md).
 
-## Quick start
+**How to read these numbers.** I wrote the questions myself, so 100% is a floor check, not proof: it shows nothing is broken
+on questions I thought to ask. The question set has since grown to cover my location, availability, stack and more; the
+latest run's summary is written to `eval/results/answer_eval_summary.md` each time. Harder paraphrased and multi-step
+questions are next.
+
+## Tech stack
+
+| Part | What |
+|---|---|
+| Backend | Python, FastAPI, NumPy (own BM25 and vector search, no vector database) |
+| Models | Google Gemini: `gemini-embedding-001` for embeddings, a Gemini Flash-Lite model for answers (`CHAT_MODEL`) |
+| Frontend | React 19, Vite, Lenis (smooth scrolling) |
+| Hosting | Vercel: static frontend plus one Python function (`api/index.py`) |
+| CI | GitHub Actions: unit tests and a production build of the website on every push |
+
+## Repository layout
+
+```
+app/        the assistant: retrieval, prompts, validation, guards, answer pipeline, FastAPI app
+ingest/     file rules, chunkers, corpus builder, embedding run
+knowledge/  resume, project write-ups, stack.yaml (skill levels), roles, contact, about
+index/      the committed, read-only index (chunks and vectors)
+eval/       question sets, runners and results
+scripts/    export_skills (site data from stack.yaml), promote_skills, add_gap_skills
+web/        the React website
+api/        Vercel entry point
+tests/      unit and API tests
+```
+
+## Run it locally
+
+You need Python 3.12+, Node 22+ and a Gemini API key.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m ingest.fetch_repos          # clones the public repos into ./repos
-python -m ingest.build_corpus         # writes data/chunks.jsonl and prints a report
-python -m pytest                      # 111 tests (the 7 API tests need the dev requirements) (use `python -m`: works even when `pytest` is not on PATH)
+cp .env.example .env                                       # then put your GEMINI_API_KEY in .env
 
-cp .env.example .env                  # then put your GEMINI_API_KEY in .env
-python -m ingest.embed --dry-run      # plan only: counts, tokens, minutes. No API calls
-python -m ingest.embed --limit 5      # cheap key test (exit code 3 is expected: index not complete)
-python -m ingest.embed                # full run; writes index/ (commit it)
+python -m ingest.fetch_repos         # clone the public repos into ./repos
+python -m ingest.build_corpus        # chunk everything
+python -m ingest.embed               # embed the chunks and write index/ (cached, so re-runs are cheap)
 
-python -m app.search "How does Trace avoid Gemini rate limit errors?" --mode all   # dense vs keyword vs hybrid
-python -m eval.run_retrieval_probe    # 15-question retrieval check (hit rate and MRR per search type)
-python -m eval.run_calibration        # signal spread for answerable vs unanswerable questions (sets the refusal threshold)
-python -m app.ask "How does Trace avoid Gemini rate limit errors?" --verbose   # full pipeline, uses your Gemini key
+python -m pytest                     # unit and API tests
+python -m app.ask "How does Trace avoid Gemini rate limit errors?" --verbose
 
-pip install -r requirements-dev.txt   # once more: adds fastapi, uvicorn and httpx
-uvicorn app.api:app --reload          # web API on http://127.0.0.1:8000 (interactive docs at /docs)
-
-python -m eval.run_answer_eval        # 39 questions through the whole assistant; writes eval/results/answer_eval_summary.md
+uvicorn app.api:app --reload         # API on http://127.0.0.1:8000
+cd web && npm install && npm run dev # website on http://localhost:5173 (proxies /api to the API)
 ```
 
-Try the API from PowerShell (in a second terminal, while uvicorn is running):
+Evaluation:
 
+```bash
+python -m eval.run_retrieval_probe   # retrieval only: hit rate and MRR per search type
+python -m eval.run_calibration       # picks the refusal threshold
+python -m eval.run_answer_eval       # the whole assistant; writes eval/results/answer_eval_summary.md
 ```
-Invoke-RestMethod http://127.0.0.1:8000/api/health
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/chat -ContentType "application/json" -Body '{"question":"Does Faraj know Docker?"}'
-```
 
-## How ingestion works
+After changing a skill level in `knowledge/stack.yaml`, run `python scripts/export_skills.py` to refresh the website's
+skills. A test fails if the two drift apart.
 
-1. **Rules** (`ingest/rules.py`): decide which files are indexed (no lockfiles, CSS, images, env files, or
-   AI-tool instruction files such as `AGENTS.md`) and mask secrets before anything is cut into chunks.
-2. **Chunkers** (`ingest/chunkers.py`): cut each file at its natural boundaries (functions, classes,
-   Markdown sections, one entry per skill) and keep line numbers.
-3. **Corpus builder** (`ingest/build_corpus.py`): attaches metadata (project, path, GitHub permalink) and a
-   short context line used only for embeddings, then runs a final check that no secret-shaped text remains.
+## Deploy
 
-Contact details in the knowledge pack are intentionally not masked: the owner chose to share them.
+The repo deploys to Vercel from GitHub. `vercel.json` builds the website, serves it, sends every `/api/*` request to the one
+Python function, and bundles `app/` and `index/` into it.
+
+1. Import the repository on Vercel and set the framework preset to **Other**.
+2. Add the environment variables below, then deploy.
+3. Check `/api/health`, then ask the assistant a question.
+
+| Variable | Value |
+|---|---|
+| `GEMINI_API_KEY` | your key (required; store it as a secret) |
+| `EMBED_MODEL`, `EMBED_DIM` | `gemini-embedding-001`, `768` (must match the index) |
+| `CHAT_MODEL` | the Gemini model used for answers |
+| `QUERY_CACHE` | `off` (Vercel's disk is read-only) |
+| `DAILY_BUDGET`, `RATE_LIMIT_PER_MINUTE` | request limits; keep the budget below your real Gemini quota |
+
+Never put the key in a variable whose name starts with `VITE_`: those are bundled into the public website.
+
+## Design decisions
+
+- **Refuse early and honestly.** A weak top match means the question is probably off-topic, so the model is never called.
+  Skipping the call saves quota and avoids confident nonsense.
+- **Hybrid retrieval.** Keyword search finds exact names and identifiers, vectors find meaning, and merging beat both alone on
+  the probe.
+- **Validation in code.** The model is not trusted to follow the rules, so the rules are checked after it answers.
+- **Facts from code, not the model.** Durations are calculated from dates, and skill levels come from one file.
+- **No database.** The index is a file in the repo, which keeps hosting free and the deploy reproducible.
+
+## Limitations and next steps
+
+- Request limits are counted in each server instance's memory, so they reset on a cold start and are not shared between
+  instances. A shared store is the next hardening step.
+- The index is rebuilt by hand. An automatic re-index when the repos change is planned.
+- Each question is answered on its own: the assistant keeps no conversation memory.
+- There is no reranker yet. Adding one and comparing it against the current retrieval is a planned experiment.
+- The evaluation set is small and written by me. A harder, paraphrased set is planned, with failure analysis.
+- Links to source lines only work for repositories that are public.
+
+## Author
+
+Faraj Arshad: [LinkedIn](https://www.linkedin.com/in/faraj-arshad/) · [GitHub](https://github.com/farajarshad01) ·
+[Email](mailto:faraj.arshad01@gmail.com)
