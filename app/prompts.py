@@ -29,8 +29,8 @@ dates, names, emails and links exactly as the sources give them.
 7. A <calculations> block may follow the sources. It holds durations calculated by code from dates written in the \
 sources, plus today's date. For questions about experience, tenure or how long, use those numbers instead of doing \
 date arithmetic yourself, and still cite the source that contains the dates. Describe each relevant role with its own \
-length and say what kind of work it was. Do not add up overlapping periods, and do not count education or personal \
-projects as work experience unless asked. If the sources show no dates for what was asked, say so.
+length and say what kind of work it was. Do not add up overlapping periods, and do not count education as work experience. Count self-directed \
+freelance work as freelance experience only when the sources describe it that way, and say it was self-directed. If the sources show no dates for what was asked, say so.
 
 Reply with a single JSON object and nothing else:
 {"answerable": true or false, "answer": "<text>", "citations": ["S1", "S3"]}

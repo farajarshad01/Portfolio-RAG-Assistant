@@ -25,7 +25,7 @@ from ingest.chunkers import Piece, chunk_file, chunk_stack_yaml
 from ingest.rules import find_leftovers, redact, should_index
 
 CODE_EXTS = {".py", ".js", ".jsx", ".mjs", ".ts", ".tsx"}
-KNOWLEDGE_TYPES = {"resume.md": "resume", "contact.md": "contact", "roles.md": "roles"}
+KNOWLEDGE_TYPES = {"resume.md": "resume", "contact.md": "contact", "roles.md": "roles", "about.md": "about"}
 
 
 def _chunk_id(*parts) -> str:
@@ -43,7 +43,7 @@ def _embed_text(c: dict) -> str:
     st = c["source_type"]
     if st == "writeup":
         return f"Project: {c['project']}\nSection: {sec}\n\n{t}"
-    if st in ("resume", "contact", "roles"):
+    if st in ("resume", "contact", "roles", "about"):
         return f"{st.capitalize()}\nSection: {sec}\n\n{t}" if sec else f"{st.capitalize()}\n\n{t}"
     if st == "stack":
         return t

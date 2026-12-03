@@ -34,7 +34,7 @@ CONTACT_HINT = "For anything else, you can contact Faraj directly."
 # Questions about how long / how much experience are about Faraj himself, not about code. For those, keyword search
 # would otherwise pull in code that merely contains the word "experience" (Trace's job matcher, for example), so the
 # search is limited to the personal sources and the resume's Experience entries always come along.
-PROFILE_TYPES = {"resume", "roles", "writeup", "stack", "contact"}
+PROFILE_TYPES = {"resume", "roles", "writeup", "stack", "contact", "about"}
 PINNED = ("resume", "Experience")             # (source type, section name)
 MAX_PINNED = 3
 _CODE_WORDS = re.compile(r"\b(code|function|class|file|repo|repository|implement\w*|endpoint|algorithm|score|bug)\b",
