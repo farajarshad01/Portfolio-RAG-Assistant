@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const KEY = 'theme'
 const read = () => {
-  try { return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' }   // light unless chosen
+  try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark' } catch { return 'dark' }   // dark unless chosen
 }
 
 export function useTheme() {
