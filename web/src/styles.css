@@ -118,3 +118,58 @@ section.assistant h2{font-size:30px;margin:26px 0 0}.sub{color:var(--muted);marg
 .legal{margin:5vh 0 0;text-align:center;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.cbtn{opacity:1;translate:none;scale:1}.contact-links.open .cbtn{animation:none}}
 @media (max-width:620px){.line{white-space:normal;max-width:420px}}
+/* phones: this block is last on purpose, so it wins over the section rules defined above it. Desktop is untouched. */
+@media (max-width:900px){
+  /* landing: text first, as on desktop; the orb follows underneath instead of sitting on top */
+  .hero{min-height:0;padding:0 24px 9vh}
+  .hero:after{height:10vh}
+  .hero-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin-top:2vh}
+  .hero-text{display:contents}
+  .name{grid-column:1/-1;grid-row:1}
+  .kicker{grid-column:1/-1;grid-row:2}
+  .hero-body h1{grid-column:1;grid-row:3;font-size:clamp(27px,8.2vw,37px)}
+  .hero-body>.orb{grid-column:2;grid-row:3;--s:clamp(92px,27vw,124px)!important}
+  .lede{grid-column:1/-1;grid-row:4}
+  .actions{grid-column:1/-1;grid-row:5;position:relative;z-index:2}
+  .name{font-size:26px}
+  .kicker{font-size:11px;letter-spacing:.1em}
+  h1{font-size:clamp(32px,9.5vw,44px)}
+  .lede{font-size:15.5px;margin-bottom:28px}
+  /* project cards: the same structure as on desktop, scaled down */
+  .card{padding:22px 20px 26px;min-height:0;border-radius:32px;margin-bottom:20px}
+  .card:before{width:300px;height:300px;right:-100px;top:-100px}
+  .card header{gap:10px;align-items:flex-start}
+  .card h3{font-size:18px}
+  .lk{font-size:13px;padding:8px 13px;white-space:nowrap}
+  .card h2{font-size:24px;margin:26px 0 10px;max-width:none}
+  .card p{font-size:14.5px;line-height:1.5;max-width:none}
+  .stats{gap:20px;margin:22px 0 18px}
+  .stats dt{font-size:28px}.stats dd{font-size:12px}
+  .tags li{font-size:12px;padding:5px 11px}
+  .card .no{font-size:72px;right:20px;bottom:4px}
+  /* skills: the same winding line and alternating circles as on desktop, scaled to the screen */
+  .skills{padding:4vh 20px 8vh}
+  .path-line{display:block}
+  .skill-path{display:block}
+  .skill-row{display:block;height:clamp(160px,46vw,200px);margin:0;gap:0}
+  .skill-orb,.skill-row.left .skill-orb{position:absolute;top:50%;translate:-50% -50%;width:clamp(92px,29vw,124px)}
+  .skill-orb{left:72%}
+  .skill-row.left .skill-orb{left:28%}
+  .skill-orb b{font-size:clamp(24px,8.2vw,34px)}
+  .skill-orb span{font-size:clamp(8px,2.5vw,10px);letter-spacing:.14em}
+  .skill-text,.skill-row.left .skill-text{position:absolute;top:50%;translate:0 -50%;text-align:left}
+  .skill-text{left:0;width:52%}
+  .skill-row.left .skill-text{left:49%;width:51%}
+  .skill-text h3{font-size:clamp(16px,5.2vw,20px);line-height:1.15;margin:0 0 6px}
+  .skill-text p{font-size:clamp(11.5px,3.4vw,13px);line-height:1.45}
+  /* get in touch: a full-width card; the roles stay on one line each, in two columns */
+  .contact{padding:4vh 16px 3vh}
+  .contact-card{min-height:0;padding:50px 16px 44px;border-radius:36px}
+  .contact h2{font-size:clamp(36px,11vw,56px)}
+  .roles{grid-template-columns:repeat(2,auto);gap:8px 14px;justify-content:center}
+  .roles li{font-size:clamp(11.5px,3.5vw,14px);white-space:nowrap;padding-left:14px}
+  .sayhello{padding:15px 34px}
+  .contact-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:340px}
+  .cbtn{text-align:center;padding:12px 10px}
+  .legal{margin-top:3vh}
+}
